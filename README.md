@@ -1,22 +1,24 @@
- # AI Database Analyst
+# AI Database Analyst
 
-**AI Database Analyst** is a full-stack **RAG (Retrieval-Augmented Generation)** application designed to democratize data access. It allows non-technical users to query complex educational session data using natural language.
+**AI Database Analyst** lets people who don't write SQL ask questions of a PostgreSQL database in plain English, using data about live classes, instructors and ratings.
 
-Instead of writing SQL, users ask questions like *"Who is the most consistent instructor in Q2 2024?"*. The system uses a multi-stage AI pipeline to resolve entities, generate robust PostgreSQL queries, visualize the results, and provide an executive summary.
+Instead of writing SQL, a user asks something like *"Who is the most consistent instructor in Q2 2024?"*. The app matches the names in the question to real records, writes the PostgreSQL query, draws a chart and adds a short summary. The generated SQL is shown with every answer so it can be checked.
+
+The dataset itself is not part of this repository. Load your own spreadsheet with the ETL script described below.
 
 ---
 
 ## Table of Contents
 
-1. [System Architecture](#-system-architecture)
-2. [Core Logic & RAG Pipeline](#-Core-Logic-&-RAG-Pipeline)
-3. [Database Schema](#-database-schema)
-4. [Features](#-features)
-5. [Prerequisites & Installation](#-prerequisites--installation)
-6. [Configuration](#-configuration)
-7. [ETL & Data Ingestion](#-etl--data-ingestion)
-8. [API Reference](#-api-reference)
-9. [Troubleshooting](#-troubleshooting)
+1. [System Architecture](#system-architecture)
+2. [Core Logic & RAG Pipeline](#core-logic--rag-pipeline)
+3. [Database Schema](#database-schema)
+4. [Features](#features)
+5. [Prerequisites & Installation](#prerequisites--installation)
+6. [Configuration](#configuration)
+7. [ETL & Data Ingestion](#etl--data-ingestion)
+8. [API Reference](#api-reference)
+9. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -34,11 +36,11 @@ This is not a simple "text-to-SQL" wrapper. It employs a **Deterministic Guardra
 
 ### The Query Resolution Flow
 
-1. **NER (Named Entity Recognition):** The AI extracts potential entities (e.g., "Udit", "Backend", "Live Class") from the user's prompt.
+1. **NER (Named Entity Recognition):** The AI extracts potential entities (e.g., "Priya", "Backend", "Live Class") from the user's prompt.
 2. **Fuzzy Resolution (The "Fuzzy" Layer):**
 * The server maintains an in-memory cache of all Instructors, Domains, and Classes using **Fuse.js**.
 * Extracted entities are fuzzy-matched against this cache.
-* *Example:* User types "Konstatinos" -> System resolves to "Konstantinos Pappas".
+* *Example:* User types "Jonathon" -> System resolves to "Jonathan Doe".
 
 
 3. **Context Injection:** The resolved names are injected back into the LLM prompt as system context rules (e.g., `Filter by di.full_name = 'Konstantinos Pappas'`).
@@ -152,7 +154,7 @@ node etl/generate_aliases.mjs
 
 ---
 
-##  API Reference
+## API Reference
 
 ### `POST /api/query`
 
